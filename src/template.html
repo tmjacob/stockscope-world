@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StockScope World: stock market forecaster</title>
+<meta name="description" content="Choose a country, its stock exchange, a category and a share. Collect its prices as a continuous daily series, export them to Excel and forecast them with ten time series models.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap">
+<style>/*CSS*/</style></head><body>
+<header class="band blue"><div class="in">
+<div class="pickhead"><div class="flagbox" id="flag"></div><h1>StockScope World</h1></div>
+<p class="lead">A stock market forecaster for the classroom. Pick any share from the stock exchanges of the world, study its price as a continuous daily series, then see how far ahead it can be forecast.</p>
+<form id="pick" autocomplete="off">
+<label>Country<select id="land"></select></label>
+<label>Stock exchange<select id="exch"></select></label>
+<label>Group shares by<select id="group"><option value="sector">Sector</option><option value="industry">Industry</option><option value="size">Company size</option></select></label>
+<label>Category<select id="cat"></select></label>
+<label class="wide">Share (ticker symbol)<select id="share"></select></label>
+<label>Start date<input type="date" id="from"></label>
+<label>End date<input type="date" id="to"></label>
+<label>Prices from<select id="src"></select></label>
+<div id="findbox"><label>Or search every exchange by company name or ticker<input type="search" id="find" placeholder="e.g. Reliance, AAPL, Toyota, or any Yahoo symbol such as VNM.VN"></label><ul id="hits" hidden></ul></div>
+</form>
+<label id="keybox" hidden>Your free Twelve Data key<input type="text" id="key" spellcheck="false" autocomplete="off"></label>
+<div class="row"><span class="chips" id="spans"></span><label class="filebtn"><input type="file" id="file" accept=".csv,.txt,text/csv">Load a price file (CSV)</label></div><p class="msg" id="msg" role="status"></p>
+</div></header>
+<nav class="scroll"><div class="in"><a href="#market">Categories</a><a href="#details">Share</a><a href="#series">Time series</a><a href="#diag">Diagnostics</a><a href="#forecast">Forecast</a><a href="#accuracy">Accuracy</a><a href="#notes">Models explained</a><a href="#sources">Sources</a><a href="#author" id="authornav" hidden>Author</a></div></nav>
+<main>
+<section class="band" id="market"><div class="in"><h2 id="mtitle">Categories</h2><p id="mnote"></p><div id="cats"></div><button type="button" id="allcats" hidden>Show all categories</button></div></section>
+<section class="band mint" id="details"><div class="in"><div id="card"></div></div></section>
+<section class="band sun" id="series"><div class="in"><h2 id="stitle">Share price</h2><p id="status" role="status"></p><p class="src" id="srcline"></p><div id="stats" class="tiles"></div>
+<div class="row"><div class="seg" id="view" role="group" aria-label="Chart shows"><button type="button" data-v="price" aria-pressed="true">Price</button><button type="button" data-v="candle" aria-pressed="false">Candlesticks</button><button type="button" data-v="vol" aria-pressed="false">Volume</button><button type="button" data-v="ret" aria-pressed="false">Daily change</button><button type="button" data-v="risk" aria-pressed="false">Volatility</button><button type="button" data-v="rsi" aria-pressed="false">RSI</button></div>
+<label class="ck"><input type="checkbox" id="ma" checked>Moving averages</label><label class="ck"><input type="checkbox" id="fill">Mark filled days</label><label class="ck"><input type="checkbox" id="logy">Log scale</label><label class="ck">Study<select id="adj"><option value="c">Closing price</option><option value="a">Close adjusted for dividends</option></select></label></div>
+<div class="plot"><div id="chart"></div></div>
+<div class="row"><button type="button" id="excel" class="xl">Export to Excel (.xlsx)</button><button type="button" id="csv">Download CSV</button></div>
+<details><summary>Show the data as a table</summary><div class="scroll" id="table"></div></details></div></section>
+<section class="band" id="diag"><div class="in"><h2>What kind of series is this?</h2><div id="tests" class="cols"></div><div class="cols"><div><h3>Autocorrelation of daily changes (ACF)</h3><div class="plot"><div id="acf"></div></div></div><div><h3>Partial autocorrelation (PACF)</h3><div class="plot"><div id="pacf"></div></div></div></div><p class="small" id="acfnote"></p></div></section>
+<section class="band lilac" id="forecast"><div class="in"><h2>Forecast</h2>
+<form id="fc" class="ctl">
+<label>Days ahead<input type="number" id="h" min="1" max="730" value="30" inputmode="numeric"></label>
+<label>Model the series as<select id="freq"><option value="day">Daily, every calendar day (gaps filled)</option><option value="bday">Trading weekdays only</option><option value="week">Weekly</option><option value="month">Monthly</option></select></label>
+<label>Learn from<select id="win"><option value="0">All data since start date</option><option value="365">Last 1 year</option><option value="730">Last 2 years</option><option value="1826">Last 5 years</option></select></label>
+<label>Prediction interval<select id="level"><option value="0.8">80%</option><option value="0.9">90%</option><option value="0.95" selected>95%</option><option value="0.99">99%</option></select></label>
+<label>Backtest rounds<select id="folds"><option>4</option><option selected>8</option><option>12</option><option>20</option></select></label>
+<label>ARIMA order (p, d, q)<select id="auto"><option value="1">Choose automatically</option><option value="0">Set by hand</option></select></label>
+<span id="pdq" hidden><label>p<input type="number" id="p" min="0" max="5" value="1"></label><label>d<input type="number" id="d" min="0" max="2" value="1"></label><label>q<input type="number" id="q" min="0" max="5" value="1"></label></span>
+</form><fieldset id="models"><legend>Models</legend></fieldset>
+<div class="row"><button type="button" id="run" class="go">Run forecast</button><span id="busy" role="status"></span></div>
+<div id="fout" hidden><h3 id="ftitle"></h3><label class="ck">Shade the interval of <select id="band"></select></label><div class="plot"><div id="fchart"></div></div><div class="scroll" id="ftable"></div>
+<div class="row"><button type="button" id="fxl" class="xl">Export series and forecasts to Excel</button><button type="button" id="report">Download report (HTML)</button></div></div></div></section>
+<section class="band" id="accuracy"><div class="in"><h2>How accurate are these forecasts?</h2><div id="verdict"><p>Run a forecast to test every model on past data.</p></div><div class="scroll" id="scores"></div><div id="howto"></div></div></section>
+<section class="band" id="notes"><div class="in"><h2>Models explained</h2><div class="cols" id="cards"></div></div></section>
+<section class="band blue" id="sources"><div class="in"><h2>Sources and references</h2><div id="refs" class="cols"></div></div></section>
+<section class="band sun" id="author" hidden><div class="in"><h2>About the author</h2><div id="authorcard"></div></div></section>
+</main>
+<script>/*PLOTLY*/</script>
+<script type="text/plain" id="data">/*DATA*/</script>
+<script>/*IO*/</script>
+<script id="engine">/*MODELS*/</script>
+<script type="application/json" id="author-data">/*AUTHOR*/</script>
+<script>/*APP*/</script>
+</body></html>
