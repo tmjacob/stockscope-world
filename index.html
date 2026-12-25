@@ -40,7 +40,8 @@ details{margin:14px 0}summary{cursor:pointer;font-weight:600;padding:8px 0}field
 @media(max-width:480px){#findbox{grid-column:auto}}
 [hidden]{display:none!important}#stats{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}#series #status,#srcline{max-width:110ch}
 @media(max-width:480px){#cats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-#authorcard{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}#authorcard img{width:170px;border-radius:10px}#authorcard div{flex:1 1 320px}#authorcard h3{font-size:24px;margin:0}#authorcard p{margin:6px 0;font-size:17px}
+#authorcard{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px 40px;align-items:start}#authorcard .mono{width:150px;height:150px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font-size:44px;font-weight:800}#authorcard h3{font-size:26px;margin:0}#authorcard p{margin:8px 0;font-size:17px}#authorcard .role{font-weight:600}.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px 24px;margin:18px 0;max-width:860px;font-size:15px}.facts b{display:block;font-size:30px;line-height:1.15;font-weight:800}.alinks{display:flex;flex-wrap:wrap;gap:10px}.alinks a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;background:var(--deep);color:#fff;text-decoration:none;font-weight:600;font-size:15px}.alinks a:hover{text-decoration:underline}@media(max-width:640px){#authorcard{grid-template-columns:minmax(0,1fr)}#authorcard .mono{width:96px;height:96px;font-size:30px}}
+.alinks a:first-child{background:var(--coral);color:#1b0602}
 </style></head><body>
 <header class="band blue"><div class="in">
 <div class="pickhead"><div class="flagbox" id="flag"></div><h1>StockScope World</h1></div>
@@ -475,15 +476,53 @@ if (typeof module !== 'undefined' && module.exports) module.exports = api; else 
 })(typeof self !== 'undefined' ? self : this);
 </script>
 <script type="application/json" id="author-data">{
-  "name": "Prof.(Dr.) T. M. Jacob",
-  "title": "",
-  "department": "Department of Statistics",
-  "institution": "RCSS, Cochin",
-  "bio": "",
+  "initials": "TMJ",
+  "name": "Prof. (Dr.) T. M. Jacob",
+  "title": "Professor, Department of Statistics",
+  "institution": "Rajagiri College of Social Sciences (Autonomous), Kalamassery, Cochin, Kerala, India",
+  "bio": "A statistician with over 30 years of teaching and research. He holds a PhD in Statistics from Cochin University of Science and Technology (CUSAT), with research in time series and Markovian models. He teaches M.Sc. Statistics with Data Science, including Multivariate Distributions and Statistical Computing. He also runs RADAR (Research, Analytics, Data & AI for Researchers), a training initiative for researchers and postgraduate students.",
+  "facts": [
+    [
+      "30+",
+      "years of experience"
+    ],
+    [
+      "16+",
+      "research publications"
+    ],
+    [
+      "3",
+      "books"
+    ],
+    [
+      "53",
+      "invited talks"
+    ],
+    [
+      "79+",
+      "professional certifications"
+    ]
+  ],
   "phone": "+91 9447003905",
   "email": "tmjacob@rajagiri.edu",
-  "photo": "",
-  "links": []
+  "links": [
+    [
+      "https://claude.ai/artifact/FiYo3P6aEqSivoLAtLLocr#consultancy",
+      "Consultancy and profile"
+    ],
+    [
+      "https://www.linkedin.com/in/prof-dr-jacob-t-m-14769929/",
+      "LinkedIn"
+    ],
+    [
+      "https://sites.google.com/view/tmjacob/home",
+      "Personal website"
+    ],
+    [
+      "https://tmjacob.github.io/the-shape-of-chance/",
+      "The Shape of Chance"
+    ]
+  ]
 }</script>
 <script>'use strict';
 (async () => {
@@ -723,10 +762,9 @@ $('refs').innerHTML = `<div><h3>Share prices</h3>${li([['https://finance.yahoo.c
 <div><h3>Share lists and details</h3>${li([['https://github.com/JerBouma/FinanceDatabase', 'FinanceDatabase', `${N(total)} shares on ${Object.values(EX).filter(e => e.n).length} exchanges with sector, industry, size, ISIN and description, MIT licence. Copy of ${nice(DB.asof)}, without delisted shares`], ['https://gitlab.com/catamphetamine/country-flag-icons', 'country-flag-icons', 'Flags, MIT licence'], ['https://plotly.com/javascript/', 'Plotly.js', 'Charts, MIT licence']])}</div>
 <div><h3>Methods</h3>${li([['https://doi.org/10.2307/2325486', 'Fama (1970)', 'Efficient capital markets: a review of theory and empirical work. Journal of Finance'], ['https://doi.org/10.1093/rfs/1.1.41', 'Lo and MacKinlay (1988)', 'Stock market prices do not follow random walks. Review of Financial Studies'], ['https://doi.org/10.1093/rfs/hhm014', 'Welch and Goyal (2008)', 'A comprehensive look at the empirical performance of equity premium prediction. Review of Financial Studies'], ['https://doi.org/10.1016/j.ijforecast.2006.03.001', 'Hyndman and Koehler (2006)', 'Another look at measures of forecast accuracy. International Journal of Forecasting'], ['https://doi.org/10.1016/0304-4076(86)90063-1', 'Bollerslev (1986)', 'Generalized autoregressive conditional heteroskedasticity. Journal of Econometrics'], ['https://doi.org/10.2307/1912017', 'Sims (1980)', 'Macroeconomics and reality, on vector autoregression. Econometrica'], ['https://otexts.com/fpp3/', 'Hyndman and Athanasopoulos', 'Forecasting: Principles and Practice, free online textbook']])}</div>`;
 
-/* ---------- author: fill in src/author.json, links are [address, text] ---------- */
-const AU = JSON.parse($('author-data').textContent);
-if (AU.name) { const place = [AU.department, AU.institution].filter(Boolean).join(', '); for (const i of ['author', 'authornav']) $(i).hidden = false;
-  $('authorcard').innerHTML = `${AU.photo ? `<img src="${esc(AU.photo)}" alt="${esc(AU.name)}">` : ''}<div><h3>${esc(AU.name)}</h3>${[AU.title, place].filter(Boolean).map(t => `<p>${esc(t)}</p>`).join('')}${AU.bio ? `<p>${esc(AU.bio)}</p>` : ''}${AU.phone ? `<p>Phone: <a href="tel:${esc(AU.phone.replace(/\s/g, ''))}">${esc(AU.phone)}</a></p>` : ''}${AU.email ? `<p>Email: <a href="mailto:${esc(AU.email)}">${esc(AU.email)}</a></p>` : ''}${AU.links.length ? `<p>${AU.links.map(([u, t]) => link(u, t)).join(' &nbsp; ')}</p>` : ''}</div>`; }
+/* ---------- author: the text is in src/author.json; links are [address, text] ---------- */
+{ const A = JSON.parse($('author-data').textContent); if (A.name) { $('author').hidden = $('authornav').hidden = false; const p = (t, c = '') => t ? `<p${c}>${t}</p>` : '';
+  $('authorcard').innerHTML = `<div class="mono" aria-hidden="true">${esc(A.initials)}</div><div><h3>${esc(A.name)}</h3>${p([A.title, A.institution].filter(Boolean).map(esc).join('<br>'), ' class="role"')}${p(esc(A.bio))}<div class="facts">${A.facts.map(([n, t]) => `<div><b>${esc(n)}</b>${esc(t)}</div>`).join('')}</div>${p([A.phone && `Phone: <a href="tel:${esc(A.phone.replace(/\s/g, ''))}">${esc(A.phone)}</a>`, A.email && `Email: <a href="mailto:${esc(A.email)}">${esc(A.email)}</a>`].filter(Boolean).join('<br>'))}<p class="alinks">${A.links.map(([u, t]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}</p></div>`; } }
 
 /* ---------- events ---------- */
 $('pick').onsubmit = $('fc').onsubmit = e => e.preventDefault();
